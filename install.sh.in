@@ -356,6 +356,14 @@ elif [ $ID == "centos" ] || [ $ID == "rocky" ] || [ $ID == "almalinux" ] || [ $I
 	else
 		cat /dev/null | $SUDO yum install -y zerotier-one
 	fi
+
+	# If there is no package for this release the repo can't be reached, and
+	# leaving it configured makes every later dnf/yum command fail too.
+	if [ ! -e /usr/sbin/zerotier-one ]; then
+		echo
+		echo '*** Removing /etc/yum.repos.d/zerotier.repo since the install did not succeed'
+		$SUDO rm -f /etc/yum.repos.d/zerotier.repo
+	fi
 elif [ $ID == "opensuse" ] || [ $ID == "suse" ]; then
 	echo '*** Found SuSE, adding zypper YUM repo...'
 	cat /dev/null | $SUDO zypper addrepo -t YUM -g ${ZT_BASE_URL_HTTP}redhat/el/7 zerotier
